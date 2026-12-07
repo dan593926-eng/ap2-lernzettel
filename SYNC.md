@@ -9,7 +9,8 @@ Die Seite ist eine vollständige Kopie: neue Abschnitte kommen dazu, gelöschte 
 1. `Claude_Docs.export` des Tabs zweimal:
    - `format: "html"` → Text und Struktur (`lz.html`)
    - `format: "docx", pictures: "fit"` → gerenderte Diagramme und Bilder in Dokumentreihenfolge (`lz.docx`)
-   Beide kommen als JSON mit `data.bytes_b64`; `rev` steht im Ergebnis.
+   Beide kommen als JSON mit `data.bytes_b64`. Dekodieren (gibt `rev` aus):
+   `python3 -I scripts/decode_export.py RESULT.json /tmp/lz.html` (bzw. `/tmp/lz.docx`)
 2. Ist `rev` gleich `.last-rev` → nichts zu tun.
 3. Bauen und verschlüsseln:
    ```bash

@@ -1,0 +1,6 @@
+# never commit the unencrypted page or the exports
+*.docx
+plain.html
+lz.html
+build/
+node_modules/

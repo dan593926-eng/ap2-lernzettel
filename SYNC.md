@@ -1,0 +1,24 @@
+# Synchronisation Lernzettel → Webseite
+
+Quelle: Claude Doc „AP2 FISI Lernzettel“ (https://claude.ai/artifact/McPFk9hF6RzB3GMrNd3HJ1,
+doc id `a6e78511-1154-4308-9854-00a32abcfe0a`, Tab `6a780ab0-3833`).
+Die Seite ist eine vollständige Kopie: neue Abschnitte kommen dazu, gelöschte verschwinden.
+
+## Ablauf (Claude-Sitzung mit Docs-Connector)
+
+1. `Claude_Docs.export` des Tabs zweimal:
+   - `format: "html"` → Text und Struktur (`lz.html`)
+   - `format: "docx", pictures: "fit"` → gerenderte Diagramme und Bilder in Dokumentreihenfolge (`lz.docx`)
+   Beide kommen als JSON mit `data.bytes_b64`; `rev` steht im Ergebnis.
+2. Ist `rev` gleich `.last-rev` → nichts zu tun.
+3. Bauen und verschlüsseln:
+   ```bash
+   python3 -I scripts/build.py /tmp/lz.html /tmp/lz.docx /tmp/plain.html
+   scripts/encrypt.sh /tmp/plain.html /mnt/project-files/github-site/.site-password
+   echo <rev> > .last-rev
+   ```
+   `build.py` bricht ab, wenn die Zahl der Bilder in HTML und DOCX nicht passt (dann nichts veröffentlichen).
+4. Kontrolle: in `index.html` darf kein Klartext stehen (`grep -c "Lernzettel</h1>" index.html` → 0).
+5. Commit `Sync Lernzettel rev <rev>` und Push auf `main`. GitHub Pages veröffentlicht automatisch.
+
+Das Passwort liegt nur im privaten Projektordner (`/mnt/project-files/github-site/.site-password`), nie im Repository.

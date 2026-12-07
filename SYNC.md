@@ -23,3 +23,8 @@ Die Seite ist eine vollständige Kopie: neue Abschnitte kommen dazu, gelöschte 
 5. Commit `Sync Lernzettel rev <rev>` und Push auf `main`. GitHub Pages veröffentlicht automatisch.
 
 Das Passwort liegt nur im privaten Projektordner (`/mnt/project-files/github-site/.site-password`), nie im Repository.
+
+## Kategorien
+
+Die Themen werden auf der Seite nach `scripts/categories.json` gruppiert (Kategorie → Unterthemen, nummeriert 1.1, 1.2 …).
+Ein neues Thema landet automatisch in der ersten passenden Kategorie (Muster im Titel). Passt keine, erscheint es unter „Weitere Themen“: dann ein Muster in `categories.json` ergänzen.

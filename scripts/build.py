@@ -59,11 +59,39 @@ body = re.sub(r'\s*·\s*<span data-atom="mention"[^>]*>.*?</span>', "", body, co
 title_m = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
 title = re.sub("<[^>]+>", "", title_m.group(1)) if title_m else "Lernzettel"
 
-# --- table of contents from h2 --------------------------------------------
-toc = []
-for m in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', body, re.S):
-    toc.append(f'<li><a href="#{m.group(1)}">{m.group(2)}</a></li>')
-toc_html = "<ol>" + "".join(toc) + "</ol>"
+# --- group topics (h2) into categories, reorder, build TOC ------------------
+import json, os
+cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "categories.json"), encoding="utf-8"))
+h2 = list(re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', body, re.S))
+pre = body[:h2[0].start()] if h2 else body
+topics = []
+for i, m in enumerate(h2):
+    end = h2[i + 1].start() if i + 1 < len(h2) else len(body)
+    topics.append((m.group(1), m.group(2), body[m.start():end]))
+cats = [(c["name"], c["patterns"], []) for c in cfg["categories"]] + [(cfg["fallback"], [], [])]
+for t in topics:
+    plain = html.unescape(re.sub("<[^>]+>", "", t[1]))
+    for name, pats, lst in cats:
+        if any(re.search(p, plain, re.I) for p in pats) or not pats:
+            lst.append(t); break
+def slug(x):
+    return "k-" + re.sub(r"[^a-z0-9]+", "-", x.lower()).strip("-")
+out_parts, toc_parts, n = [pre], [], 0
+for name, pats, lst in cats:
+    if not lst: continue
+    n += 1
+    out_parts.append(f'<h2 class="cat" id="{slug(name)}"><span>{n}.</span> {html.escape(name)}</h2>')
+    items = []
+    for j, (tid, ttl, sec) in enumerate(lst, 1):
+        sec = re.sub(r"<(/?)h([3-5])\b", lambda m: f"<{m.group(1)}h{int(m.group(2))+1}", sec)
+        sec = re.sub(r'^<h2 id="([^"]+)">', rf'<h3 id="\1"><span class="no">{n}.{j}</span> ', sec, count=1)
+        sec = re.sub(r"</h2>", "</h3>", sec, count=1)
+        out_parts.append(f'<section class="topic">{sec}</section>')
+        items.append(f'<li><a href="#{tid}"><span class="no">{n}.{j}</span> {ttl}</a></li>')
+    toc_parts.append(f'<details><summary><a href="#{slug(name)}">{n}. {html.escape(name)}</a> <small>({len(lst)})</small></summary><ul>{"".join(items)}</ul></details>')
+body = "".join(out_parts)
+toc = topics
+toc_html = "".join(toc_parts)
 
 # wrap tables so they scroll on phones
 body = re.sub(r"<table>", '<div class="tw"><table>', body)
@@ -85,9 +113,9 @@ body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-app
 .wrap{{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1280px;margin:0 auto}}
 nav{{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 16px;border-right:1px solid var(--line);font-size:14px}}
 nav input{{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);margin-bottom:10px}}
-nav ol{{margin:0;padding-left:22px}} nav li{{margin:3px 0}} nav a{{color:var(--fg);text-decoration:none}} nav a:hover{{color:var(--acc)}}
+nav ul{{margin:2px 0 8px;padding-left:14px;list-style:none}} nav li{{margin:3px 0}} nav details{{margin:4px 0}} nav summary{{cursor:pointer;font-weight:600;padding:3px 0}} nav summary small{{color:var(--mut);font-weight:400}} .no{{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:2px}} nav a{{color:var(--fg);text-decoration:none}} nav a:hover{{color:var(--acc)}}
 main{{padding:24px 40px 80px;max-width:900px}}
-h1{{font-size:30px;margin:8px 0 4px}} h2{{font-size:22px;margin:48px 0 12px;padding-top:16px;border-top:1px solid var(--line)}}
+h1{{font-size:30px;margin:8px 0 4px}} h2{{font-size:22px;margin:48px 0 12px}} h2.cat{{font-size:25px;margin:64px 0 8px;padding:12px 16px;background:var(--acc);color:#fff;border-radius:10px}} h2.cat span{{opacity:.8}} h3{{font-size:20px;margin:36px 0 10px;padding-top:14px;border-top:1px solid var(--line)}} h4{{font-size:17px}}
 a{{color:var(--acc)}}
 .meta{{color:var(--mut);font-size:14px}}
 .tw{{overflow-x:auto;margin:12px 0}}
@@ -111,7 +139,7 @@ pre{{background:var(--code);padding:12px;border-radius:8px;overflow:auto}} pre c
 {body}
 </main></div>
 <script>
-document.getElementById('q').addEventListener('input',e=>{{const v=e.target.value.toLowerCase();document.querySelectorAll('nav li').forEach(li=>li.style.display=li.textContent.toLowerCase().includes(v)?'':'none')}});
+document.getElementById('q').addEventListener('input',e=>{{const v=e.target.value.toLowerCase();document.querySelectorAll('nav details').forEach(d=>{{const c=d.querySelector('summary').textContent.toLowerCase().includes(v);let k=0;d.querySelectorAll('li').forEach(li=>{{const s=c||li.textContent.toLowerCase().includes(v);li.style.display=s?'':'none';if(s)k++}});d.style.display=k?'':'none';if(v)d.open=true}})}});
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.querySelector('nav').classList.remove('open')));
 </script>
 </body></html>"""

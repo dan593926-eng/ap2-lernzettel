@@ -11,6 +11,6 @@
     {"name": "Netzwerk: IP, Routing, NAT", "patterns": ["Netzwerkplan", "Subnetting", "Routing", "NAT", "Portforwarding", "IPv4", "IPv6", "DS-Lite"]},
     {"name": "VPN", "patterns": ["VPN", "IPsec"]},
     {"name": "VLAN und Switching", "patterns": ["VLAN", "Access-Port", "Trunk", "Router-on-a-Stick", "Switch", "SFP"]},
-    {"name": "Verfügbarkeit und Übertragung", "patterns": ["Verfügbarkeit", "SLA", "Shared Medium", "Übertragung"]}
+    {"name": "Verfügbarkeit und Übertragung", "patterns": ["Verfügbarkeit", "SLA", "Shared Medium", "Übertragung", "umrechnen", "Rechenaufgabe"]}
   ]
 }

@@ -12,7 +12,8 @@ Die Seite ist eine vollständige Kopie: neue Abschnitte kommen dazu, gelöschte 
    Beide kommen als JSON mit `data.bytes_b64`. Dekodieren (gibt `rev` aus):
    `python3 -I scripts/decode_export.py RESULT.json /tmp/lz.html` (bzw. `/tmp/lz.docx`)
 2. Ist `rev` gleich `.last-rev` → nichts zu tun.
-3. Bauen und verschlüsseln:
+3. Kurz: `scripts/sync.sh HTML_RESULT.json DOCX_RESULT.json` erledigt 2–5 in einem Schritt.
+   Einzeln: Bauen und verschlüsseln:
    ```bash
    python3 -I scripts/build.py /tmp/lz.html /tmp/lz.docx /tmp/plain.html
    scripts/encrypt.sh /tmp/plain.html /mnt/project-files/github-site/.site-password

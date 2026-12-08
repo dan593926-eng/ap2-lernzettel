@@ -38,8 +38,11 @@ def image(name):
     w = h = None
     try:
         from PIL import Image
-        im = Image.open(io.BytesIO(data)); w, h = im.size
-        buf = io.BytesIO(); im.save(buf, "WEBP", quality=88, method=6)
+        im = Image.open(io.BytesIO(data))
+        if im.width > 1100:
+            im = im.resize((1100, round(im.height * 1100 / im.width)), Image.LANCZOS)
+        w, h = im.size
+        buf = io.BytesIO(); im.save(buf, "WEBP", quality=82, method=6)
         if buf.tell() < len(data): data, ext = buf.getvalue(), "webp"
     except Exception:
         pass

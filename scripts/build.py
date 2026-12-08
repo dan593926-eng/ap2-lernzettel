@@ -71,6 +71,7 @@ for m, name in zip(slots, media):
     last = m.end()
 parts.append(body[last:])
 body = "".join(parts)
+body = re.sub(r'<p>\s*(<figure class="pic">.*?</figure>)\s*</p>', r'\1', body, flags=re.S)
 
 # --- step slideshows ----------------------------------------------------------
 STEP = re.compile(r"^\s*Schritt\s+(\d+)\s*(?:/|von)\s*(\d+)\s*[:·.\-–]?\s*(.*)$", re.I | re.S)

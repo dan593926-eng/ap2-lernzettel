@@ -2,15 +2,121 @@
   "_hint": "Reihenfolge = Reihenfolge auf der Seite. Ein Thema kommt in die erste Kategorie, deren Muster (Regex, ohne Groß/Klein) im Titel vorkommt. Themen ohne Treffer landen in 'Weitere Themen'.",
   "fallback": "Weitere Themen",
   "categories": [
-    {"name": "Prüfungstechnik", "patterns": ["So benutzt du", "So antwortest du", "Operator"]},
-    {"name": "Server und Hardware", "patterns": ["Serverauswahl", "Badewannenkurve", "MTBF", "Engpass", "Bootvorgang"]},
-    {"name": "RAID und Datensicherung", "patterns": ["RAID", "Bandlaufwerk", "LTO", "Sicherung", "Backup", "Großvater", "Archivierung", "Wiederherstellung"]},
-    {"name": "Datenbanken", "patterns": ["Datenbank", "Index", "Locking", "Primärschlüssel", "Fremdschlüssel", "SQL", "Normalform"]},
-    {"name": "Programmierung und Testen", "patterns": ["Array", "Schleife", "if-Bedingung", "Modulo", "Ganzzahl", "Box-Test", "Pseudocode"]},
-    {"name": "IT-Sicherheit", "patterns": ["BIOS", "UEFI", "IT-Sicherheit", "Passwort", "MFA", "Multi-Faktor", "Angriff", "Phishing"]},
-    {"name": "Netzwerk: IP, Routing, NAT", "patterns": ["Netzwerkplan", "Subnetting", "Routing", "NAT", "Portforwarding", "IPv4", "IPv6", "DS-Lite"]},
-    {"name": "VPN", "patterns": ["VPN", "IPsec"]},
-    {"name": "VLAN und Switching", "patterns": ["VLAN", "Access-Port", "Trunk", "Router-on-a-Stick", "Switch", "SFP"]},
-    {"name": "Verfügbarkeit und Übertragung", "patterns": ["Verfügbarkeit", "SLA", "Shared Medium", "Übertragung", "umrechnen", "Rechenaufgabe"]}
+    {
+      "name": "Prüfungstechnik",
+      "patterns": [
+        "So benutzt du",
+        "So antwortest du",
+        "Operator"
+      ]
+    },
+    {
+      "name": "Server und Hardware",
+      "patterns": [
+        "Serverauswahl",
+        "Badewannenkurve",
+        "MTBF",
+        "Engpass",
+        "Bootvorgang",
+        "Auslagerung",
+        "Fileserver"
+      ]
+    },
+    {
+      "name": "RAID und Datensicherung",
+      "patterns": [
+        "RAID",
+        "Bandlaufwerk",
+        "LTO",
+        "Sicherung",
+        "Backup",
+        "Großvater",
+        "Archivierung",
+        "Wiederherstellung",
+        "Aufbewahrung"
+      ]
+    },
+    {
+      "name": "Datenbanken",
+      "patterns": [
+        "Datenbank",
+        "Index",
+        "Locking",
+        "Primärschlüssel",
+        "Fremdschlüssel",
+        "SQL",
+        "Normalform"
+      ]
+    },
+    {
+      "name": "Programmierung und Testen",
+      "patterns": [
+        "Array",
+        "Schleife",
+        "if-Bedingung",
+        "Modulo",
+        "Ganzzahl",
+        "Box-Test",
+        "Pseudocode"
+      ]
+    },
+    {
+      "name": "IT-Sicherheit",
+      "patterns": [
+        "BIOS",
+        "UEFI",
+        "IT-Sicherheit",
+        "Passwort",
+        "MFA",
+        "Multi-Faktor",
+        "Angriff",
+        "Phishing",
+        "TLS:"
+      ]
+    },
+    {
+      "name": "Netzwerk: IP, Routing, NAT",
+      "patterns": [
+        "Netzwerkplan",
+        "Subnetting",
+        "Routing",
+        "NAT",
+        "Portforwarding",
+        "IPv4",
+        "IPv6",
+        "DS-Lite"
+      ]
+    },
+    {
+      "name": "VPN",
+      "patterns": [
+        "VPN",
+        "IPsec"
+      ]
+    },
+    {
+      "name": "VLAN und Switching",
+      "patterns": [
+        "VLAN",
+        "Access-Port",
+        "Trunk",
+        "Router-on-a-Stick",
+        "Switch",
+        "SFP",
+        "VoIP"
+      ]
+    },
+    {
+      "name": "Verfügbarkeit und Übertragung",
+      "patterns": [
+        "Verfügbarkeit",
+        "SLA",
+        "Shared Medium",
+        "Übertragung",
+        "umrechnen",
+        "Rechenaufgabe",
+        "Cluster"
+      ]
+    }
   ]
 }

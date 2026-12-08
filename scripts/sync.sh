@@ -7,6 +7,7 @@ PW="${3:-/mnt/project-files/github-site/.site-password}"
 R=$(python3 -I scripts/decode_export.py "$1" /tmp/lz.html)
 python3 -I scripts/decode_export.py "$2" /tmp/lz.docx >/dev/null
 [ "$R" = "$(cat .last-rev 2>/dev/null)" ] && { echo "rev $R already published"; exit 0; }
+python3 -I scripts/cache_blobs.py /tmp/lz.html /tmp/lz.docx
 python3 -I scripts/build.py /tmp/lz.html /tmp/lz.docx /tmp/plain.html
 grep -q 'id="k-weitere-themen"' /tmp/plain.html && echo "WARN: topics in 'Weitere Themen' – extend scripts/categories.json"
 scripts/encrypt.sh /tmp/plain.html "$PW"

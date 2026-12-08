@@ -29,3 +29,13 @@ Das Passwort liegt nur im privaten Projektordner (`/mnt/project-files/github-sit
 
 Die Themen werden auf der Seite nach `scripts/categories.json` gruppiert (Kategorie → Unterthemen, nummeriert 1.1, 1.2 …).
 Ein neues Thema landet automatisch in der ersten passenden Kategorie (Muster im Titel). Passt keine, erscheint es unter „Weitere Themen“: dann ein Muster in `categories.json` ergänzen.
+
+## Bilder-Cache (blobcache)
+
+Der DOCX-Export hat eine Größengrenze und lässt Bilder darüber weg. Deshalb:
+
+- `scripts/cache_blobs.py` speichert jedes Bild aus dem DOCX unter seiner Blob-ID in
+  `/mnt/project-files/github-site/blobcache/` (läuft in `sync.sh` automatisch).
+- Eigene Folien: nach dem Upload die PNGs als `<blob-id>.png` in den Cache kopieren.
+- `build.py` nimmt ein Bild zuerst aus dem Cache, sonst aus dem DOCX (Zuordnung über Alt-Text/Bildunterschrift).
+- Der Cache liegt nie im Repo (die Bilder sind nur verschlüsselt im index.html).

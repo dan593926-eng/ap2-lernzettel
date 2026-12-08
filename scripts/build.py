@@ -28,13 +28,24 @@ for m in re.finditer(r"<Relationship\b[^>]*>", rels):
     tag = m.group(0)
     i = re.search(r'Id="([^"]+)"', tag); t = re.search(r'Target="([^"]+)"', tag)
     if i and t: rmap[i.group(1)] = t.group(1)
-media = [rmap[r] for r in re.findall(r'r:embed="([^"]+)"', doc)]
+media = []  # (descr, target) for every picture in the DOCX, in document order
+for dm in re.finditer(r"<w:drawing>.*?</w:drawing>", doc, re.S):
+    d = re.search(r'<wp:docPr[^>]*descr="([^"]*)"', dm.group(0))
+    r = re.search(r'r:embed="([^"]+)"', dm.group(0))
+    if r: media.append((html.unescape(d.group(1)) if d else "", rmap[r.group(1)]))
+
+# Local copies of uploaded slide images (blob id -> PNG). The DOCX export has a
+# size cap and leaves out pictures past it, so these are taken from the cache.
+CACHE = os.environ.get("BLOBCACHE", "/mnt/project-files/github-site/blobcache")
 
 
-def image(name):
+def image(name, path=None):
     """Return (data-uri, width, height); converts to WebP when smaller."""
-    data = z.read("word/" + name.lstrip("/").replace("word/", ""))
-    ext = name.rsplit(".", 1)[-1].lower()
+    if path:
+        data = open(path, "rb").read(); ext = path.rsplit(".", 1)[-1].lower()
+    else:
+        data = z.read("word/" + name.lstrip("/").replace("word/", ""))
+        ext = name.rsplit(".", 1)[-1].lower()
     w = h = None
     try:
         from PIL import Image
@@ -56,22 +67,38 @@ def strip_tags(x):
 
 
 slots = list(re.finditer(r'<figure data-embed="[^"]*">.*?</figure>|<img src="blob/[^"]*"[^>]*>', body, re.S))
-if len(slots) != len(media):
-    sys.exit(f"ERROR: {len(slots)} figures/images in HTML but {len(media)} images in DOCX; order cannot be matched safely.")
+def norm(x):
+    return " ".join(strip_tags(x).split())
 
-parts, last = [], 0
-for m, name in zip(slots, media):
+
+parts, last, k, fromcache = [], 0, 0, 0
+for m in slots:
     parts.append(body[last:m.start()])
     s = m.group(0)
     if s.startswith("<figure"):
         cap = re.search(r"<figcaption>(.*?)</figcaption>", s, re.S); cap = cap.group(1) if cap else ""
+        bid = None
     else:
         a = re.search(r'alt="([^"]*)"', s); cap = a.group(1) if a else ""
-    uri, w, h = image(name)
+        bid = re.search(r'src="blob/([^"]+)"', s).group(1)
+    key = norm(cap)
+    hit = k < len(media) and norm(media[k][0]) == key
+    cpath = next((os.path.join(CACHE, f"{bid}.{e}") for e in ("png", "jpg", "jpeg", "gif", "webp")
+                  if bid and os.path.exists(os.path.join(CACHE, f"{bid}.{e}"))), None)
+    if cpath:
+        uri, w, h = image(None, cpath); fromcache += 1
+        if hit: k += 1
+    elif hit:
+        uri, w, h = image(media[k][1]); k += 1
+    else:
+        got = media[k][0] if k < len(media) else "(end of DOCX)"
+        sys.exit(f"ERROR: picture '{key[:70]}' is not in the DOCX (next there: '{got[:70]}') and not in {CACHE}.")
     dims = f' width="{w}" height="{h}"' if w else ""
     parts.append(f'<figure class="pic"><img src="{uri}"{dims} alt="{html.escape(strip_tags(cap), quote=True)}">'
                  f'<figcaption>{cap}</figcaption></figure>')
     last = m.end()
+if k != len(media):
+    sys.exit(f"ERROR: {len(media) - k} DOCX pictures were not matched; order is off.")
 parts.append(body[last:])
 body = "".join(parts)
 body = re.sub(r'<p>\s*(<figure class="pic">.*?</figure>)\s*</p>', r'\1', body, flags=re.S)
@@ -277,4 +304,4 @@ page = f"""<!DOCTYPE html>
 </body></html>"""
 open(out, "w", encoding="utf-8").write(page)
 nsteps = page.count('class="steps"')
-print(f"OK: {len(order)} topics in {len(cats)} categories, {len(media)} images, {nsteps} slideshows, {len(page) // 1024} KiB -> {out}")
+print(f"OK: {len(order)} topics in {len(cats)} categories, {len(slots)} images ({fromcache} from cache), {nsteps} slideshows, {len(page) // 1024} KiB -> {out}")
